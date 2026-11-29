@@ -1,0 +1,16 @@
+.env
+.env.*
+*.key
+*.pem
+secrets/
+*komentarai*.json
+*komentarai*.csv
+*konkursai*.json
+data/
+local_admin/
+paleisti_valdyma.bat
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db

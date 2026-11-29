@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Konkurso laimėtojo rinkimas</title>
+  <meta name="description" content="Greitas ir skaidrus įrankis Instagram ir Facebook konkursų laimėtojams rinkti. Paruošti konkursai, laimės ratas ir ruletė 9:16 filmavimo režimu." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261129-4" />
+  <script defer src="parser.js?v=20261129-4"></script>
+  <script defer src="sound.js?v=20261129-4"></script>
+  <script defer src="confetti.js?v=20261129-4"></script>
+  <script defer src="wheel.js?v=20261129-4"></script>
+  <script defer src="roulette.js?v=20261129-4"></script>
+  <script defer src="app.js?v=20261129-4"></script>
+</head>
+<body>
+  <!-- PRISIJUNGIMO APSAUGA -->
+  <section id="view-auth" class="view view-auth" aria-label="Prisijungimas">
+    <div id="auth-card" class="auth-card">
+      <div class="auth-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <h1 class="auth-title">Prisijungimas</h1>
+      <p class="auth-sub">Įveskite slaptažodį, kad galėtumėte tęsti</p>
+
+      <form id="auth-form" class="auth-form" autocomplete="off">
+        <label class="sr-only" for="auth-password">Slaptažodis</label>
+        <input
+          id="auth-password"
+          type="password"
+          class="text-input auth-input"
+          placeholder="Slaptažodis"
+          required
+          autofocus
+        />
+        <div id="auth-error" class="auth-error" hidden role="alert">Neteisingas slaptažodis. Bandykite dar kartą.</div>
+        <button id="btn-auth-submit" type="submit" class="btn btn-primary btn-lg">Prisijungti</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 1. ĮVEDIMO IR PARUOŠIMO PUSLAPIS -->
+  <main id="view-setup" class="view view-setup" hidden>
+    <div class="setup-shell">
+      <header class="setup-header">
+        <div class="brand-group">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </div>
+          <div>
+            <h1>Konkurso laimėtojo rinkimas</h1>
+            <p class="subtitle">Pasirinkite paruoštą Instagram ar Facebook konkursą, pritaikykite filtrus ir filmuokite laimėtojo rinkimą 9:16 formatu</p>
+          </div>
+        </div>
+        <button id="btn-quick-stage" class="btn btn-secondary" type="button" hidden>
+          Atidaryti 9:16 (Stories) režimą →
+        </button>
+      </header>
+
+      <div class="setup-grid">
+        <!-- KAIRYSIS SKYDELIS: ĮVESTIS IR FILTRAI -->
+        <section class="panel panel-input" aria-labelledby="input-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="input-heading">1. Komentarų įkėlimas</h2>
+              <p class="panel-desc">Pasirinkite automatiškai paruoštą konkursą arba išskleiskite rankinį įkėlimą žemiau.</p>
+            </div>
+            <button id="btn-clear-input" class="btn btn-ghost btn-sm btn-danger-text" type="button">Išvalyti viską</button>
+          </div>
+
+          <!-- PARUOŠTI KONKURSAI -->
+          <div id="contests-box" class="contests-box">
+            <div class="contests-head">
+              <div>
+                <div class="contests-title">Paruošti konkursai</div>
+                <div id="contests-updated" class="contests-updated" hidden></div>
+              </div>
+              <button id="btn-refresh-contests" class="btn btn-ghost btn-sm" type="button">↻ Atnaujinti</button>
+            </div>
+            <div id="contests-list" class="contests-list" role="list"></div>
+            <div id="contests-status" class="contests-status">Kraunami paruošti konkursai...</div>
+          </div>
+
+          <!-- SUTRAUKIAMA RANKINIO ĮKĖLIMO ZONA -->
+          <details id="manual-input-details" class="manual-collapsible">
+            <summary class="manual-summary">Arba įkelti failą / tekstą rankiniu būdu</summary>
+            <div class="manual-body">
+              <div class="manual-actions">
+                <button id="btn-load-sample" class="btn btn-ghost btn-sm" type="button">Įkelti pavyzdį</button>
+              </div>
+
+              <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Įkelti ig_komentarai.json, fb_komentarai.json, CSV arba TXT failą">
+                <input id="file-input" type="file" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden />
+                <div class="drop-zone-icon" aria-hidden="true">📂</div>
+                <div class="drop-zone-text">
+                  <strong>Nutempkite <code>ig_komentarai.json</code> arba <code>fb_komentarai.json</code> failą čia</strong>
+                  <span>arba <span class="drop-link">pasirinkite iš kompiuterio</span> (.json, .csv, .txt)</span>
+                </div>
+              </div>
+
+              <div id="loaded-file-banner" class="loaded-file-banner" hidden>
+                <div class="loaded-file-info">
+                  <span class="loaded-file-badge" aria-hidden="true">JSON</span>
+                  <div>
+                    <div id="loaded-file-name" class="loaded-file-name">komentarai.json</div>
+                    <div id="loaded-file-meta" class="loaded-file-meta">Įkelta komentarų: 0</div>
+                  </div>
+                </div>
+                <button id="btn-clear-file" class="btn btn-ghost btn-sm btn-danger-text" type="button" title="Pašalinti įkeltą failą">✕ Pašalinti failą</button>
+              </div>
+
+              <div id="upload-error" class="upload-error" hidden role="alert"></div>
+
+              <div class="or-divider"><span>arba įklijuokite komentarų tekstą žemiau</span></div>
+
+              <label class="sr-only" for="raw-input">Įklijuoti komentarai</label>
+              <textarea
+                id="raw-input"
+                class="raw-textarea"
+                spellcheck="false"
+                placeholder="Įklijuokite nukopijuotus komentarus čia...&#10;&#10;Pavyzdžiui:&#10;jonas_k&#10;Labai norėčiau laimėti! @ieva_m&#10;2 d.  3 patinka  Atsakyti&#10;Žiūrėti vertimą&#10;&#10;Taip pat galite įklijuoti tiesiog vartotojų vardų sąrašą po vieną eilutėje."
+              ></textarea>
+            </div>
+          </details>
+
+          <div class="filters-box">
+            <div class="filters-title">Išmanieji filtrai</div>
+
+            <label class="filter-row" for="filter-duplicates">
+              <div class="filter-info">
+                <span class="filter-name">Pašalinti dublikatus (1 žmogus = 1 šansas)</span>
+                <span class="filter-hint">Kiekvienas dalyvis įtraukiamas tik vieną kartą</span>
+              </div>
+              <span class="switch">
+                <input id="filter-duplicates" type="checkbox" role="switch" checked />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <div class="filter-row filter-row-stack">
+              <label class="filter-row-main" for="filter-own">
+                <div class="filter-info">
+                  <span class="filter-name">Pašalinti konkretų vartotoją (pvz., savo paskyrą)</span>
+                  <span class="filter-hint">Galite įrašyti vieną arba kelis vardus per kablelį</span>
+                </div>
+                <span class="switch">
+                  <input id="filter-own" type="checkbox" role="switch" />
+                  <span class="switch-slider" aria-hidden="true"></span>
+                </span>
+              </label>
+              <div class="own-input-wrap">
+                <label class="sr-only" for="own-username">Pašalinamas Instagram vartotojo vardas</label>
+                <span class="at-prefix" aria-hidden="true">@</span>
+                <input
+                  id="own-username"
+                  type="text"
+                  class="text-input"
+                  placeholder="Pvz., bubiai.eu arba mano_paskyra"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <label class="filter-row" for="filter-mention">
+              <div class="filter-info">
+                <span class="filter-name">Reikalauti @ žymėjimo komentare</span>
+                <span class="filter-hint">Palikti tik tuos komentarus, kuriuose pažymėtas draugas (@)</span>
+              </div>
+              <span class="switch">
+                <input id="filter-mention" type="checkbox" role="switch" />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- DEŠINYSIS SKYDELIS: PERŽIŪROS SĄRAŠAS -->
+        <section class="panel panel-preview" aria-labelledby="preview-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="preview-heading">2. Atrinkti dalyviai</h2>
+              <p class="panel-desc">Patikrinkite išvalytą sąrašą ir, jei reikia, rankiniu būdu pašalinkite netinkamus įrašus.</p>
+            </div>
+            <div class="count-hero" aria-live="polite">
+              <span id="stat-final-count" class="count-number">0</span>
+              <span class="count-label">dalyvių po filtravimo</span>
+            </div>
+          </div>
+
+          <div id="stats-chips" class="stats-chips" aria-live="polite">
+            <span class="chip">Iš viso komentarų: <strong id="stat-total-parsed">0</strong></span>
+            <span class="chip" id="chip-removed-own" hidden>Pašalinti vartotojai: <strong id="stat-removed-own">0</strong></span>
+            <span class="chip" id="chip-removed-mention" hidden>Be @: <strong id="stat-removed-mention">0</strong></span>
+            <span class="chip" id="chip-removed-dups" hidden>Dublikatai: <strong id="stat-removed-dups">0</strong></span>
+            <span class="chip" id="chip-removed-manual" hidden>Ištrinta ranka: <strong id="stat-removed-manual">0</strong></span>
+          </div>
+
+          <div class="preview-toolbar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <label class="sr-only" for="search-participants">Ieškoti dalyvio</label>
+              <input id="search-participants" type="search" class="text-input search-input" placeholder="Ieškoti dalyvio..." />
+            </div>
+            <button id="btn-restore-deleted" class="btn btn-ghost btn-sm" type="button" hidden>
+              Atkurti ištrintus (<span id="restore-count">0</span>)
+            </button>
+          </div>
+
+          <div id="participant-list-wrap" class="participant-list-wrap">
+            <ul id="participant-list" class="participant-list" aria-label="Išvalytų dalyvių sąrašas"></ul>
+            <button id="btn-load-more" class="btn btn-ghost btn-sm btn-load-more" type="button" hidden></button>
+            <div id="empty-preview" class="empty-preview">
+              <div class="empty-icon" aria-hidden="true">📋</div>
+              <p class="empty-title">Kol kas nėra atrinktų dalyvių</p>
+              <p class="empty-sub">Įkelkite <code>komentarai.json</code> failą, įklijuokite komentarus arba paspauskite „Įkelti pavyzdį“.</p>
+            </div>
+          </div>
+
+          <div class="preview-footer">
+            <button id="btn-go-stage" class="btn btn-primary btn-lg" type="button" disabled>
+              <span>Pereiti į 9:16 (Stories) režimą</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. LAIMĖTOJO RINKIMO PUSLAPIS (FILMAVIMO REŽIMAS) -->
+  <section id="view-stage" class="view view-stage" hidden aria-label="Laimėtojo rinkimo režimas">
+    <!-- VALDYMAS UŽ 9:16 RĖMO RIBŲ -->
+    <aside id="stage-controls" class="stage-controls" aria-label="Filmavimo nustatymai">
+      <button id="btn-back-setup" class="btn btn-secondary control-back" type="button">
+        ← Grįžti į paruošimą
+      </button>
+
+      <div class="control-divider" aria-hidden="true"></div>
+
+      <div class="control-block control-toggles">
+        <button id="btn-sound-toggle" class="btn btn-ghost control-btn" type="button" aria-pressed="false">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label">Garsas įjungtas</span>
+        </button>
+
+        <label class="mini-switch-row" for="toggle-remove-winner">
+          <span>Pašalinti laimėtoją po sukimo</span>
+          <span class="switch switch-sm">
+            <input id="toggle-remove-winner" type="checkbox" role="switch" />
+            <span class="switch-slider" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <button id="btn-obs-fullscreen" class="btn btn-ghost control-btn" type="button">
+          <span aria-hidden="true">⛶</span>
+          <span>9:16 (Stories) pilnas ekranas</span>
+        </button>
+
+        <p id="large-list-hint" class="control-hint" hidden>
+          Turite daug dalyvių – rekomenduojame „🎰 Kortelių būgnas“ režimą
+        </p>
+      </div>
+    </aside>
+
+    <!-- SUBTILUS IŠĖJIMO MYGTUKAS PILNAME EKRANE -->
+    <button id="btn-exit-fullscreen" class="exit-fullscreen-btn" type="button" hidden title="Išeiti iš pilno ekrano (Esc)">
+      ✕ Išeiti iš pilno ekrano
+    </button>
+
+    <!-- GRIEŽTAS 9:16 FILMAVIMO RĖMAS -->
+    <div class="stage-center">
+      <div id="recording-frame" class="recording-frame">
+        <div class="frame-bg-glow" aria-hidden="true"></div>
+
+        <!-- 1. DALYVIŲ SKAIČIUS, REŽIMO PERJUNGIKLIS IR GYVA BŪSENA VIRŠUJE -->
+        <div class="frame-top">
+          <div class="participants-pill">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span>Dalyviai: <strong id="stage-participant-count">0</strong></span>
+          </div>
+
+          <div class="stage-mode-switcher" role="group" aria-label="Vizualinis režimas">
+            <button id="mode-wheel" class="stage-mode-btn is-active" type="button" data-mode="wheel">🎡 Laimės ratas</button>
+            <button id="mode-roulette" class="stage-mode-btn" type="button" data-mode="roulette">🎰 Kortelių būgnas</button>
+          </div>
+
+          <div id="spin-live-status" class="spin-live-status" aria-live="polite">Pasiruošta sukimui</div>
+        </div>
+
+        <!-- 2. ANIMACIJA CENTRE -->
+        <div class="frame-stage-area">
+          <!-- Laimės ratas -->
+          <div id="wheel-stage" class="anim-panel">
+            <div class="wheel-wrapper">
+              <div id="wheel-shell" class="wheel-shell">
+                <div id="wheel-pointer" class="wheel-pointer" aria-hidden="true">
+                  <svg viewBox="0 0 44 54" width="44" height="54">
+                    <defs>
+                      <linearGradient id="ptrBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fff8d6" />
+                        <stop offset="45%" stop-color="#ffd166" />
+                        <stop offset="100%" stop-color="#f59e0b" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M22 52 L5 15 C3 8 8 2 15 2 L29 2 C36 2 41 8 39 15 Z" fill="url(#ptrBodyGrad)" stroke="#140d26" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M22 46 L10 15 C9 10 12 6 16 6 L22 6 Z" fill="rgba(255,255,255,0.32)" />
+                    <circle cx="22" cy="14" r="5" fill="#ff2e93" stroke="#140d26" stroke-width="2" />
+                    <circle cx="20.5" cy="12.5" r="1.6" fill="#ffffff" />
+                  </svg>
+                </div>
+                <canvas id="wheel-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ruletė (Slot Machine stilius) -->
+          <div id="roulette-stage" class="anim-panel" hidden>
+            <div id="roulette-viewport" class="roulette-viewport">
+              <div class="roulette-marker" aria-hidden="true">
+                <span class="marker-arrow marker-left">▶</span>
+                <span class="marker-arrow marker-right">◀</span>
+              </div>
+              <div id="roulette-track" class="roulette-track"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. MYGTUKAS „SUKTI“ APAČIOJE -->
+        <div class="frame-bottom">
+          <button id="btn-spin" class="btn-spin" type="button">SUKTI</button>
+        </div>
+
+        <!-- KONFETI IR LAIMĖTOJO KORTELĖ RĖMO VIDUJE -->
+        <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+        <div id="winner-overlay" class="winner-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="winner-title">
+          <div class="winner-card">
+            <div class="winner-trophy" aria-hidden="true">🏆</div>
+            <div id="winner-title" class="winner-kicker">LAIMĖTOJAS!</div>
+            <div id="winner-username" class="winner-username">@vartotojas</div>
+            <blockquote id="winner-comment" class="winner-comment" hidden></blockquote>
+            <div class="winner-actions">
+              <button id="btn-winner-close" class="btn-winner-close" type="button">Uždaryti</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
